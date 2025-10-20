@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Login - Application Security Programming{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-shield-alt text-red-500 text-2xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Security Login</h2>
+            <p class="text-gray-600">Application Security Programming Exercise</p>
+            <div class="w-16 h-1 bg-red-500 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- Login Form Card -->
+        <div class="bg-white rounded-xl card-shadow p-8">
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Username Field -->
+                <div class="space-y-2">
+                    <label for="username" class="block text-sm font-medium text-gray-700">
+                        <i class="fas fa-user mr-2 text-red-500"></i>Username
+                    </label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        value="{{ username }}"
+                        required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition duration-200"
+                        placeholder="Enter your username"
+                    >
+                </div>
+
+                <!-- Password Field -->
+                <div class="space-y-2">
+                    <label for="password" class="block text-sm font-medium text-gray-700">
+                        <i class="fas fa-lock mr-2 text-red-500"></i>Password
+                    </label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition duration-200"
+                        placeholder="Enter your password"
+                    >
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full flex items-center justify-center px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift transform hover:scale-105">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Login
+                </button>
+            </form>
+
+            <!-- Registration Link -->
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    Don't have an account?
+                    <a href="{% url 'security_register' %}" class="text-red-600 hover:text-red-800 font-medium">
+                        Register here
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Account Locked Message -->
+        {% if locked_message %}
+        <div class="bg-white rounded-xl card-shadow p-6">
+            <div class="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg p-4 border-l-4 border-yellow-500">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-lock text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-yellow-800 font-medium">Account Locked</h4>
+                        <p class="text-yellow-700 text-sm">{{ locked_message }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="bg-white rounded-xl card-shadow p-6">
+            <div class="bg-gradient-to-r from-red-50 to-pink-50 rounded-lg p-4 border-l-4 border-red-500">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-exclamation-triangle text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-red-800 font-medium">Login Failed</h4>
+                        <p class="text-red-700 text-sm">{{ error }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Back to Dashboard -->
+        <div class="text-center">
+            <a href="/dashboard/" class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition duration-200">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Security Information -->
+        <div class="bg-white rounded-xl card-shadow p-6">
+            <div class="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
+                <div class="flex items-start">
+                    <i class="fas fa-info-circle text-blue-400 mt-1 mr-3"></i>
+                    <div class="text-sm">
+                        <p class="font-medium text-blue-900 mb-2">Security Features Demonstration:</p>
+                        <ul class="text-blue-800 space-y-1">
+                            <li>• <strong>Brute Force Protection:</strong> Account locks after 3 failed attempts</li>
+                            <li>• <strong>Time-based Lockout:</strong> 15-minute automatic unlock</li>
+                            <li>• <strong>Secure Sessions:</strong> Session-based authentication</li>
+                            <li>• <strong>Password Verification:</strong> bcrypt hash comparison</li>
+                        </ul>
+                        
+                        <div class="mt-3 p-3 bg-blue-100 rounded">
+                            <p class="font-medium text-blue-900">Testing Instructions:</p>
+                            <p class="text-blue-800 text-xs mt-1">
+                                Try entering wrong passwords 3 times to see account locking in action. 
+                                The system will lock the account for 15 minutes as a security measure.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-focus on username field if empty, otherwise password field
+    document.addEventListener('DOMContentLoaded', function() {
+        const usernameField = document.getElementById('username');
+        const passwordField = document.getElementById('password');
+        
+        if (usernameField.value.trim() === '') {
+            usernameField.focus();
+        } else {
+            passwordField.focus();
+        }
+    });
+</script>
+{% endblock %}

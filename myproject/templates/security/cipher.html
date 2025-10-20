@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+
+{% block title %}Cipher Activity - Application Security Programming{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-shield-alt text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">Application Security Programming</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600">Welcome, {{ user.username }}</span>
+                    <a href="{% url 'security_logout' %}" class="flex items-center px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition duration-200">
+                        <i class="fas fa-sign-out-alt mr-2"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Exercise Header -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-start">
+                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                    <i class="fas fa-shield-alt text-red-500 text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center mb-2">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full mr-3">Assignment</span>
+                        <span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">Advanced</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Cipher Activity</h2>
+                    <p class="text-gray-600 mb-4">Encrypt and decrypt text using classical cipher algorithms with secure authentication.</p>
+                    
+                    <!-- Learning Objectives -->
+                    <div class="bg-red-50 rounded-lg p-4 border-l-4 border-red-500">
+                        <h3 class="font-medium text-red-900 mb-2">Security Concepts Learned:</h3>
+                        <ul class="text-sm text-red-800 space-y-1">
+                            <li>• Secure user authentication with bcrypt password hashing</li>
+                            <li>• Account lockout mechanisms for brute force protection</li>
+                            <li>• Classical cryptography: Atbash, Caesar, and Vigenère ciphers</li>
+                            <li>• Session-based access control and authorization</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Cipher Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl card-shadow p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-key text-purple-500 text-lg"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900"> Cipher Operations</h3>
+                    </div>
+                    
+                    <form method="POST" class="space-y-6">
+                        {% csrf_token %}
+                        
+                        <!-- Cipher Type Selection -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label for="cipher_type" class="block text-sm font-medium text-gray-700">
+                                    <i class="fas fa-cogs mr-2 text-purple-500"></i>Cipher Type
+                                </label>
+                                <select id="cipher_type" name="cipher_type" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition duration-200">
+                                    <option value="">Select a cipher...</option>
+                                    {% for value, label in cipher_choices %}
+                                        <option value="{{ value }}" {% if value == form_data.cipher_type %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <label for="operation" class="block text-sm font-medium text-gray-700">
+                                    <i class="fas fa-exchange-alt mr-2 text-purple-500"></i>Operation
+                                </label>
+                                <select id="operation" name="operation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition duration-200">
+                                    <option value="">Select operation...</option>
+                                    {% for value, label in operation_choices %}
+                                        <option value="{{ value }}" {% if value == form_data.operation %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Text Input -->
+                        <div class="space-y-2">
+                            <label for="text" class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-edit mr-2 text-purple-500"></i>Text to Process
+                            </label>
+                            <textarea 
+                                id="text" 
+                                name="text" 
+                                rows="4"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition duration-200"
+                                placeholder="Enter the text you want to encrypt or decrypt..."
+                            >{{ form_data.text }}</textarea>
+                        </div>
+                        
+                        <!-- Key/Shift Input -->
+                        <div class="space-y-2" id="keyField">
+                            <label for="key" class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-key mr-2 text-purple-500"></i><span id="keyLabel">Key/Shift</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="key" 
+                                name="key" 
+                                value="{{ form_data.key }}"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition duration-200"
+                                placeholder="Enter key or shift value..."
+                            >
+                            <p id="keyHelp" class="text-xs text-gray-500"></p>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full flex items-center justify-center px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift transform hover:scale-105">
+                            <i class="fas fa-play mr-2"></i>
+                            Process Text
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Recent Operations -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-history text-blue-500"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900">Recent Operations</h3>
+                    </div>
+                    
+                    {% if recent_operations %}
+                        <div class="space-y-3">
+                            {% for op in recent_operations %}
+                            <div class="bg-gray-50 rounded-lg p-3">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-sm font-medium text-gray-900">{{ op.cipher_type|title }}</span>
+                                    {% if op.operation == 'encrypt' %}
+                                        <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full">
+                                            {{ op.operation|title }}
+                                        </span>
+                                    {% else %}
+                                        <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">
+                                            {{ op.operation|title }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-xs text-gray-600 truncate">{{ op.input_text|truncatechars:30 }}</p>
+                                <p class="text-xs text-gray-500 mt-1">{{ op.created_at|date:"M d, H:i" }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 text-sm text-center py-4">No operations yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Display -->
+        {% if result %}
+        <div class="mt-8 bg-white rounded-xl card-shadow p-8">
+            <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border-l-4 border-green-500">
+                <div class="flex items-start">
+                    <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                        <i class="fas fa-check text-white text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-xl font-bold text-gray-900 mb-3">
+                            <i class="fas fa-key text-green-500 mr-2"></i>
+                            {{ result.cipher_type|title }} {{ result.operation|title }} Complete
+                        </h4>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Input -->
+                            <div class="bg-white rounded-lg p-4 shadow-sm">
+                                <h5 class="font-medium text-gray-900 mb-2">Input Text:</h5>
+                                <p class="text-gray-800 bg-gray-100 p-3 rounded font-mono text-sm">{{ result.input_text }}</p>
+                            </div>
+                            
+                            <!-- Output -->
+                            <div class="bg-white rounded-lg p-4 shadow-sm">
+                                <h5 class="font-medium text-gray-900 mb-2">Output Text:</h5>
+                                <p class="text-gray-800 bg-green-100 p-3 rounded font-mono text-sm">{{ result.output_text }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if result.key_value %}
+                        <div class="mt-4 bg-white rounded-lg p-4 shadow-sm">
+                            <h5 class="font-medium text-gray-900 mb-2">Key/Shift Used:</h5>
+                            <p class="text-gray-800 bg-blue-100 p-2 rounded font-mono text-sm">{{ result.key_value }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Success Message -->
+        {% if success %}
+        <div class="mt-8 bg-white rounded-xl card-shadow p-6">
+            <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 border-l-4 border-green-500">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-check text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-green-800 font-medium">{{ success }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="mt-8 bg-white rounded-xl card-shadow p-6">
+            <div class="bg-gradient-to-r from-red-50 to-pink-50 rounded-lg p-4 border-l-4 border-red-500">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-exclamation-triangle text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-red-800 font-medium">Operation Failed</h4>
+                        <p class="text-red-700 text-sm">{{ error }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Cipher Information -->
+        <div class="mt-8 bg-gray-50 rounded-lg p-6 border-l-4 border-gray-400">
+            <div class="flex items-start">
+                <i class="fas fa-info-circle text-gray-400 mt-1 mr-3"></i>
+                <div class="text-sm">
+                    <p class="font-medium text-gray-900 mb-2">Cipher Algorithms:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-600">
+                        <div>
+                            <p class="font-medium text-gray-900">Atbash Cipher</p>
+                            <p>Simple substitution: A↔Z, B↔Y, C↔X, etc.</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Caesar Cipher</p>
+                            <p>Shift each letter by a fixed number of positions.</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Vigenère Cipher</p>
+                            <p>Use a keyword to shift letters by varying amounts.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Update key field based on cipher selection
+    document.getElementById('cipher_type').addEventListener('change', function() {
+        const cipherType = this.value;
+        const keyField = document.getElementById('keyField');
+        const keyLabel = document.getElementById('keyLabel');
+        const keyHelp = document.getElementById('keyHelp');
+        const keyInput = document.getElementById('key');
+        
+        if (cipherType === 'atbash') {
+            keyField.style.display = 'none';
+            keyInput.required = false;
+        } else {
+            keyField.style.display = 'block';
+            keyInput.required = true;
+            
+            if (cipherType === 'caesar') {
+                keyLabel.textContent = 'Shift Value';
+                keyHelp.textContent = 'Enter a number (e.g., 3 for Caesar cipher with shift 3)';
+                keyInput.placeholder = 'Enter shift number (e.g., 3)';
+                keyInput.type = 'number';
+            } else if (cipherType === 'vigenere') {
+                keyLabel.textContent = 'Key Word';
+                keyHelp.textContent = 'Enter a word to use as the encryption key (e.g., "SECRET")';
+                keyInput.placeholder = 'Enter key word (e.g., SECRET)';
+                keyInput.type = 'text';
+            }
+        }
+    });
+    
+    // Initialize on page load
+    document.getElementById('cipher_type').dispatchEvent(new Event('change'));
+</script>
+{% endblock %}

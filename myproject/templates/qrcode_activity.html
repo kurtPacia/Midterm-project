@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}QRCode and Google Authenticator Activity{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-qrcode text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">QRCode & Google Authenticator</h1>
+                </div>
+                <a href="/dashboard/" class="flex items-center px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Exercise Header -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-start">
+                <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                    <i class="fas fa-qrcode text-indigo-500 text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center mb-2">
+                        <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full mr-3">Lab</span>
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full">Intermediate</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">QRCode and Google Authenticator Activity</h2>
+                    <p class="text-gray-600 mb-4">Implement QR code generation and two-factor authentication systems.</p>
+                    
+                    <!-- Learning Objectives -->
+                    <div class="bg-indigo-50 rounded-lg p-4 border-l-4 border-indigo-500">
+                        <h3 class="font-medium text-indigo-900 mb-2">Learning Objectives:</h3>
+                        <ul class="text-sm text-indigo-800 space-y-1">
+                            <li>• Generate QR codes using Python libraries</li>
+                            <li>• Implement TOTP (Time-based One-Time Password) authentication</li>
+                            <li>• Integrate with Google Authenticator and other TOTP apps</li>
+                            <li>• Understand two-factor authentication security principles</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR Code Display Section -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-qrcode text-indigo-500 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2"> Step 1: Scan QR Code</h3>
+                <p class="text-gray-600 mb-6">Use Google Authenticator or any TOTP app to scan this QR code</p>
+                
+                <!-- QR Code Image -->
+                <div class="bg-white border-2 border-gray-200 rounded-lg p-6 inline-block mb-6">
+                    <img src="{{ qr_code_data }}" alt="TOTP QR Code" class="w-48 h-48 mx-auto">
+                </div>
+                
+                <!-- Instructions -->
+                <div class="bg-blue-50 rounded-lg p-4 text-left mb-6">
+                    <h4 class="font-medium text-blue-900 mb-2">
+                        <i class="fas fa-mobile-alt mr-2"></i>How to scan:
+                    </h4>
+                    <ol class="text-sm text-blue-800 space-y-1 list-decimal list-inside">
+                        <li>Open Google Authenticator on your phone</li>
+                        <li>Tap the "+" button to add a new account</li>
+                        <li>Select "Scan a QR code"</li>
+                        <li>Point your camera at the QR code above</li>
+                        <li>Your app will show a 6-digit code that changes every 30 seconds</li>
+                    </ol>
+                </div>
+                
+                <!-- Secret Key Display -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                    <p class="text-sm text-gray-600 mb-2">
+                        <strong>Manual Entry Secret:</strong> (if QR scan doesn't work)
+                    </p>
+                    <code class="bg-gray-100 px-3 py-2 rounded text-sm font-mono">{{ secret_key }}</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Code Verification Section -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-shield-alt text-green-500 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2"> Step 2: Verify Authentication</h3>
+                <p class="text-gray-600">Enter the 6-digit code from your authenticator app</p>
+            </div>
+            
+            <!-- Verification Form -->
+            <form method="POST" class="max-w-md mx-auto">
+                {% csrf_token %}
+                
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <label for="totp_code" class="block text-sm font-medium text-gray-700">
+                            <i class="fas fa-key mr-2 text-indigo-500"></i>6-Digit Authentication Code
+                        </label>
+                        <input 
+                            type="text" 
+                            id="totp_code" 
+                            name="totp_code" 
+                            value="{{ entered_code }}"
+                            maxlength="6" 
+                            placeholder="123456"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200 text-center text-2xl font-mono tracking-widest"
+                            autocomplete="off"
+                        >
+                        <p class="text-xs text-gray-500 text-center">Code changes every 30 seconds</p>
+                    </div>
+                    
+                    <button type="submit" class="w-full flex items-center justify-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift transform hover:scale-105">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        Verify Code
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success Message -->
+        {% if success %}
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border-l-4 border-green-500">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                        <i class="fas fa-check text-white text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-lg font-medium text-green-800 mb-1">Authentication Successful!</h4>
+                        <p class="text-green-700">{{ success }}</p>
+                        
+                        <!-- Next Steps -->
+                        <div class="mt-4 p-4 bg-green-100 rounded-lg">
+                            <h5 class="font-medium text-green-900 mb-2">🎉 Congratulations! You've learned:</h5>
+                            <ul class="text-sm text-green-800 space-y-1">
+                                <li>✅ How to generate TOTP secrets and QR codes</li>
+                                <li>✅ How to integrate with Google Authenticator</li>
+                                <li>✅ How to verify time-based authentication codes</li>
+                                <li>✅ Two-factor authentication implementation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="bg-gradient-to-r from-red-50 to-pink-50 rounded-xl p-6 border-l-4 border-red-500">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                        <i class="fas fa-times text-white text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-lg font-medium text-red-800 mb-1">Verification Failed</h4>
+                        <p class="text-red-700">{{ error }}</p>
+                        
+                        <!-- Troubleshooting Tips -->
+                        <div class="mt-4 p-4 bg-red-100 rounded-lg">
+                            <h5 class="font-medium text-red-900 mb-2">💡 Troubleshooting Tips:</h5>
+                            <ul class="text-sm text-red-800 space-y-1">
+                                <li>• Make sure your phone's time is synchronized</li>
+                                <li>• Wait for a new code (codes change every 30 seconds)</li>
+                                <li>• Double-check you scanned the QR code correctly</li>
+                                <li>• Try entering the code as soon as it appears</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Reset Option -->
+        <div class="text-center">
+            <a href="{% url 'qrcode_activity' %}" class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition duration-200">
+                <i class="fas fa-redo mr-2"></i>
+                Generate New QR Code
+            </a>
+        </div>
+
+        <!-- Technical Information -->
+        <div class="mt-8 bg-gray-50 rounded-lg p-6 border-l-4 border-gray-400">
+            <div class="flex items-start">
+                <i class="fas fa-info-circle text-gray-400 mt-1 mr-3"></i>
+                <div class="text-sm">
+                    <p class="font-medium text-gray-900 mb-2">About This Exercise:</p>
+                    <p class="text-gray-600 mb-3">This exercise demonstrates TOTP (Time-based One-Time Password) implementation using Python's PyOTP library and QR code generation. This is the same technology used by Google Authenticator, Authy, and other 2FA apps.</p>
+                    
+                    <p class="font-medium text-gray-900 mb-1">Technical Implementation:</p>
+                    <ul class="text-gray-600 space-y-1">
+                        <li>• <strong>QR Code Generation:</strong> Using qrcode library with PIL for image generation</li>
+                        <li>• <strong>TOTP Implementation:</strong> PyOTP library for RFC 6238 compliance</li>
+                        <li>• <strong>Session Management:</strong> Django sessions for secret key persistence</li>
+                        <li>• <strong>Base64 Encoding:</strong> Embedding QR images directly in HTML</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Auto-focus on the code input field
+    document.addEventListener('DOMContentLoaded', function() {
+        const codeInput = document.getElementById('totp_code');
+        codeInput.focus();
+        
+        // Format input as user types (add spaces for readability)
+        codeInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+            if (value.length > 6) {
+                value = value.substring(0, 6); // Limit to 6 digits
+            }
+            e.target.value = value;
+        });
+        
+        // Submit form when 6 digits are entered
+        codeInput.addEventListener('input', function(e) {
+            if (e.target.value.length === 6) {
+                setTimeout(() => {
+                    e.target.form.submit();
+                }, 500); // Small delay to show the complete code
+            }
+        });
+    });
+</script>
+{% endblock %}

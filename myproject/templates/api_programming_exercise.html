@@ -1,0 +1,410 @@
+{% extends 'base.html' %}
+
+{% block title %}API Programming Exercise - Programming Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-code text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">API Programming Exercise</h1>
+                </div>
+                <a href="{% url 'dashboard' %}" class="flex items-center px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Exercise Header -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-start">
+                <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                    <i class="fas fa-code text-indigo-500 text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center mb-2">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full mr-3">Assignment</span>
+                        <span class="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-medium rounded-full">Advanced</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">API Programming Exercise</h2>
+                    <p class="text-gray-600 mb-4">Master API integration patterns by interacting with multiple external APIs. This exercise demonstrates RESTful API calls, error handling, data processing, and response aggregation using real-world APIs including GitHub, Google Books, and Quotable services.</p>
+                    
+                    <!-- Learning Objectives -->
+                    <div class="bg-indigo-50 rounded-lg p-4 border-l-4 border-indigo-500">
+                        <h3 class="font-medium text-indigo-900 mb-2">Skills Demonstrated:</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            {% for concept in exercise_info.concepts_demonstrated %}
+                            <div class="flex items-center text-sm text-indigo-800">
+                                <i class="fas fa-check-circle mr-2 text-indigo-600"></i>
+                                {{ concept }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Exercise Form -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-center mb-6">
+                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-play text-green-500 text-lg"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900"> Start API Exercise</h3>
+            </div>
+            
+            <form method="POST" class="space-y-6" id="apiExerciseForm">
+                {% csrf_token %}
+                
+                <!-- Book Search Query -->
+                <div class="space-y-2">
+                    <label for="book_query" class="block text-sm font-medium text-gray-700">
+                        <i class="fas fa-search mr-2 text-indigo-500"></i>Book Search Query
+                    </label>
+                    <input 
+                        type="text" 
+                        id="book_query" 
+                        name="book_query" 
+                        value="{{ form_data.book_query|default:'Django REST Framework' }}"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200"
+                        placeholder="Enter programming topic to search for books..."
+                        maxlength="100"
+                        required
+                    >
+                    <p class="text-xs text-gray-500">Search query for programming books (e.g., "Python", "Machine Learning", "Web Development")</p>
+                </div>
+                
+                <!-- API Sources Info -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-900 mb-3">APIs to be Called:</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {% for api_source in exercise_info.api_sources %}
+                        <div class="flex items-center text-sm text-gray-700">
+                            <div class="w-3 h-3 bg-indigo-500 rounded-full mr-2"></div>
+                            {{ api_source }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="w-full flex items-center justify-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift transform hover:scale-105"
+                    id="submitBtn"
+                >
+                    <i class="fas fa-rocket mr-2"></i>
+                    Execute API Programming Exercise
+                </button>
+            </form>
+        </div>
+
+        {% if loading %}
+        <!-- Loading State -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="text-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                <h4 class="text-lg font-medium text-gray-900 mb-2">Executing API Calls...</h4>
+                <p class="text-gray-600">Fetching data from {{ exercise_info.total_apis }} different APIs...</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <!-- Error Message -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="bg-gradient-to-r from-red-50 to-pink-50 rounded-lg p-6 border-l-4 border-red-500">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-exclamation-triangle text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-red-800 font-medium">API Exercise Failed</h4>
+                        <p class="text-red-700 text-sm">{{ error }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results %}
+        <!-- Results Section -->
+        <div class="space-y-8">
+            
+            <!-- Success Summary -->
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border-l-4 border-green-500">
+                    <div class="flex items-start">
+                        <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fas fa-check text-white text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-xl font-bold text-gray-900 mb-3">
+                                <i class="fas fa-chart-line text-green-500 mr-2"></i>
+                                API Exercise Complete
+                            </h4>
+                            
+                            <!-- Summary Stats -->
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                <div class="bg-white rounded-lg p-3 text-center shadow-sm">
+                                    <div class="text-2xl font-bold text-green-600">{{ results.summary.successful_calls }}</div>
+                                    <div class="text-xs text-gray-600">Successful</div>
+                                </div>
+                                <div class="bg-white rounded-lg p-3 text-center shadow-sm">
+                                    <div class="text-2xl font-bold text-red-600">{{ results.summary.failed_calls }}</div>
+                                    <div class="text-xs text-gray-600">Failed</div>
+                                </div>
+                                <div class="bg-white rounded-lg p-3 text-center shadow-sm">
+                                    <div class="text-2xl font-bold text-blue-600">{{ results.summary.books_found }}</div>
+                                    <div class="text-xs text-gray-600">Books Found</div>
+                                </div>
+                                <div class="bg-white rounded-lg p-3 text-center shadow-sm">
+                                    <div class="text-2xl font-bold text-purple-600">{{ results.summary.success_rate|floatformat:0 }}%</div>
+                                    <div class="text-xs text-gray-600">Success Rate</div>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-700 text-sm">
+                                Exercise completed at {{ results.timestamp }} with 
+                                <span class="font-medium">{{ results.summary.successful_calls }}/{{ results.summary.total_apis_called }}</span> 
+                                successful API calls.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GitHub Repository Info -->
+            {% if results.github_repo %}
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 bg-gray-900 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fab fa-github text-white text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">📁 GitHub Repository Analysis</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Repository Details -->
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-3">Repository Information</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <span class="w-20 text-sm text-gray-600">Name:</span>
+                                <span class="font-medium">{{ results.github_repo.name }}</span>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="w-20 text-sm text-gray-600">Description:</span>
+                                <span class="flex-1">{{ results.github_repo.description|default:"No description available" }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-20 text-sm text-gray-600">Language:</span>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">{{ results.github_repo.language }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-20 text-sm text-gray-600">License:</span>
+                                <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full">{{ results.github_repo.license }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Repository Stats -->
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-3">Statistics</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-yellow-50 rounded-lg p-3 text-center">
+                                <div class="text-2xl font-bold text-yellow-600">{{ results.github_repo.stars }}</div>
+                                <div class="text-xs text-gray-600">Stars ⭐</div>
+                            </div>
+                            <div class="bg-blue-50 rounded-lg p-3 text-center">
+                                <div class="text-2xl font-bold text-blue-600">{{ results.github_repo.forks }}</div>
+                                <div class="text-xs text-gray-600">Forks 🍴</div>
+                            </div>
+                            <div class="bg-red-50 rounded-lg p-3 text-center">
+                                <div class="text-2xl font-bold text-red-600">{{ results.github_repo.issues }}</div>
+                                <div class="text-xs text-gray-600">Issues 🐛</div>
+                            </div>
+                            <div class="bg-purple-50 rounded-lg p-3 text-center">
+                                <div class="text-2xl font-bold text-purple-600">{{ results.github_repo.size|floatformat:0 }}</div>
+                                <div class="text-xs text-gray-600">Size (KB) 📦</div>
+                            </div>
+                        </div>
+                        
+                        {% if results.github_repo.html_url %}
+                        <div class="mt-4">
+                            <a href="{{ results.github_repo.html_url }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition duration-200">
+                                <i class="fab fa-github mr-2"></i>
+                                View Repository
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Programming Books Results -->
+            {% if results.books %}
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-book text-orange-500 text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900"> Programming Books Found</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for book in results.books %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition duration-200">
+                        {% if book.thumbnail %}
+                        <div class="mb-4 text-center">
+                            <img src="{{ book.thumbnail }}" alt="{{ book.title }}" class="w-20 h-28 object-cover mx-auto rounded">
+                        </div>
+                        {% endif %}
+                        
+                        <h4 class="font-medium text-gray-900 mb-2 line-clamp-2">{{ book.title }}</h4>
+                        <p class="text-sm text-gray-600 mb-2">
+                            by {% for author in book.authors %}{{ author }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                        </p>
+                        
+                        {% if book.description %}
+                        <p class="text-xs text-gray-500 mb-3 line-clamp-3">{{ book.description }}</p>
+                        {% endif %}
+                        
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-gray-500">{{ book.published_date }}</span>
+                            {% if book.average_rating != 'Not rated' %}
+                            <span class="flex items-center text-yellow-600">
+                                <i class="fas fa-star mr-1"></i>
+                                {{ book.average_rating }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if book.preview_link %}
+                        <div class="mt-3">
+                            <a href="{{ book.preview_link }}" target="_blank" class="text-xs text-blue-600 hover:text-blue-800">
+                                Preview Book →
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Programming Quote -->
+            {% if results.quote %}
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-quote-right text-purple-500 text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">💭 Inspirational Quote</h3>
+                </div>
+                
+                <div class="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-6 border-l-4 border-purple-500">
+                    <blockquote class="text-lg text-gray-800 italic mb-4">
+                        "{{ results.quote.content }}"
+                    </blockquote>
+                    <div class="flex items-center justify-between">
+                        <cite class="text-purple-700 font-medium">— {{ results.quote.author }}</cite>
+                        <div class="flex items-center space-x-2">
+                            {% for tag in results.quote.tags %}
+                            <span class="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-full">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Error Details -->
+            {% if results.errors %}
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-exclamation-triangle text-red-500 text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900"> API Call Issues</h3>
+                </div>
+                
+                <div class="space-y-4">
+                    {% for api, error in results.errors.items %}
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                        <h4 class="font-medium text-red-900 mb-1">{{ api|title }} API Error</h4>
+                        <p class="text-red-800 text-sm">{{ error }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Try Again Button -->
+            <div class="text-center">
+                <a href="{% url 'api_programming_exercise' %}" class="inline-flex items-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift transform hover:scale-105">
+                    <i class="fas fa-redo mr-2"></i>
+                    Run New API Exercise
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Information Section -->
+        <div class="mt-8 bg-gray-50 rounded-lg p-6 border-l-4 border-gray-400">
+            <div class="flex items-start">
+                <i class="fas fa-info-circle text-gray-400 mt-1 mr-3"></i>
+                <div class="text-sm">
+                    <p class="font-medium text-gray-900 mb-2">About This Exercise:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
+                        <div>
+                            <p class="font-medium text-gray-900">Real API Integration</p>
+                            <p>Demonstrates actual API calls to GitHub, Google Books, and Quotable APIs</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Error Handling</p>
+                            <p>Shows proper timeout, connection error, and HTTP error handling patterns</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Data Processing</p>
+                            <p>Aggregates and transforms data from multiple API sources</p>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Authentication</p>
+                            <p>Requires user login and demonstrates session-based access control</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Handle form submission loading state
+    document.getElementById('apiExerciseForm').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Executing APIs...';
+    });
+    
+    // Auto-focus on book query input
+    document.addEventListener('DOMContentLoaded', function() {
+        const bookQueryInput = document.getElementById('book_query');
+        if (bookQueryInput && !bookQueryInput.value.trim()) {
+            bookQueryInput.focus();
+        }
+    });
+</script>
+{% endblock %}

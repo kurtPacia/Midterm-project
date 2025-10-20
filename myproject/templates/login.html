@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load socialaccount %}
+
+{% block title %}Login - Learning Platform{% endblock %}
+
+{% block content %}
+<div class="gradient-bg min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Main Card -->
+        <div class="bg-white rounded-2xl card-shadow p-8 space-y-6">
+            <!-- Lock Icon -->
+            <div class="flex justify-center">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-lock text-blue-500 text-2xl"></i>
+                </div>
+            </div>
+            
+            <!-- Welcome Text -->
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h2>
+                <p class="text-gray-600">Choose your preferred login method</p>
+                <div class="w-16 h-1 bg-blue-500 mx-auto mt-4 rounded-full"></div>
+            </div>
+            
+            <!-- Login Buttons -->
+            <div class="space-y-4 mt-8">
+                <!-- Facebook Login -->
+                <button class="w-full flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift">
+                    <i class="fab fa-facebook-f mr-3 text-lg"></i>
+                    Login with Facebook
+                </button>
+                
+                <!-- Google Login with django-allauth -->
+                <a href="{% provider_login_url 'google' %}" class="w-full flex items-center justify-center px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift">
+                    <i class="fab fa-google mr-3 text-lg"></i>
+                    Login with Google
+                </a>
+                
+                <!-- QR Code Login -->
+                <button class="w-full flex items-center justify-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift">
+                    <i class="fas fa-qrcode mr-3 text-lg"></i>
+                    Login with QR Code
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

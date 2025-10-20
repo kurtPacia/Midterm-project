@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+
+{% block title %}Scripting Exercise 2 - Automation{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-terminal text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">Scripting Exercise 2</h1>
+                </div>
+                <a href="/dashboard/" class="flex items-center px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Exercise Header -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-start">
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                    <i class="fas fa-terminal text-green-500 text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center mb-2">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full mr-3">Assignment</span>
+                        <span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">{{ activity.difficulty }}</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ activity.title }}</h2>
+                    <p class="text-gray-600 mb-4">{{ activity.description }}</p>
+                    
+                    <!-- Exercise Details -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-green-50 rounded-lg p-4 border-l-4 border-green-500">
+                            <h3 class="font-medium text-green-900 mb-2">
+                                <i class="fas fa-clock mr-2"></i>Estimated Time
+                            </h3>
+                            <p class="text-sm text-green-800">{{ activity.estimated_time }}</p>
+                        </div>
+                        
+                        <div class="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
+                            <h3 class="font-medium text-blue-900 mb-2">
+                                <i class="fas fa-tools mr-2"></i>Tools Required
+                            </h3>
+                            <div class="flex flex-wrap gap-1">
+                                {% for tool in activity.tools_required %}
+                                <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">{{ tool }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Learning Outcomes -->
+                    <div class="bg-purple-50 rounded-lg p-4 border-l-4 border-purple-500">
+                        <h3 class="font-medium text-purple-900 mb-2">Learning Outcomes:</h3>
+                        <ul class="text-sm text-purple-800 space-y-1">
+                            {% for outcome in activity.learning_outcomes %}
+                            <li>• {{ outcome }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Instructions -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-center mb-6">
+                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-list-ol text-orange-500 text-lg"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Instructions</h3>
+            </div>
+            
+            <div class="space-y-4">
+                {% for instruction in activity.instructions %}
+                <div class="flex items-start">
+                    <div class="w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-xs font-medium mr-3 mt-0.5 flex-shrink-0">
+                        {{ forloop.counter }}
+                    </div>
+                    <p class="text-gray-700">{{ instruction }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Automation Control Panel -->
+        <div class="bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-play text-green-500 text-lg"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">Automation Control</h3>
+                </div>
+                
+                <!-- Start Button -->
+                <button id="startAutomationBtn" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition duration-300 ease-in-out hover-lift transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fas fa-rocket mr-2"></i>
+                    Start Automation
+                </button>
+            </div>
+            
+            <!-- Status Display -->
+            <div id="automationStatus" class="hidden">
+                <div class="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500 mb-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-medium text-blue-900">Task Status</h4>
+                        <span id="taskId" class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full font-mono"></span>
+                    </div>
+                    <p id="statusMessage" class="text-blue-800 text-sm mt-2"></p>
+                </div>
+            </div>
+            
+            <!-- Progress Section -->
+            <div id="progressSection" class="hidden">
+                <h4 class="font-medium text-gray-900 mb-3">
+                    <i class="fas fa-tasks mr-2 text-green-500"></i>
+                    Progress Steps
+                </h4>
+                <div id="progressSteps" class="space-y-2 mb-6"></div>
+                
+                <!-- Console Logs -->
+                <h4 class="font-medium text-gray-900 mb-3">
+                    <i class="fas fa-terminal mr-2 text-gray-500"></i>
+                    Console Output
+                </h4>
+                <div id="consoleLogs" class="bg-gray-900 rounded-lg p-4 font-mono text-sm text-green-400 max-h-64 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <!-- Error Display -->
+        <div id="errorDisplay" class="hidden bg-white rounded-xl card-shadow p-8 mb-8">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-lg font-medium text-red-800 mb-1">Automation Failed</h4>
+                    <p id="errorMessage" class="text-red-700"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Information -->
+        <div class="bg-gray-50 rounded-lg p-6 border-l-4 border-gray-400">
+            <div class="flex items-start">
+                <i class="fas fa-info-circle text-gray-400 mt-1 mr-3"></i>
+                <div class="text-sm">
+                    <p class="font-medium text-gray-900 mb-2">About This Exercise:</p>
+                    <p class="text-gray-600 mb-3">This exercise demonstrates automation scripting and real-time feedback using AJAX calls. The system simulates calling external automation APIs and displays live progress updates.</p>
+                    
+                    <p class="font-medium text-gray-900 mb-1">Technical Implementation:</p>
+                    <ul class="text-gray-600 space-y-1">
+                        <li>• <strong>AJAX Calls:</strong> Real-time communication without page refresh</li>
+                        <li>• <strong>API Integration:</strong> GET for activity details, POST for task execution</li>
+                        <li>• <strong>Progress Tracking:</strong> Live status updates and console logging</li>
+                        <li>• <strong>Error Handling:</strong> Comprehensive error display and recovery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- CSRF Token for AJAX -->
+<script>
+    // Get CSRF token for AJAX requests
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Start Automation Function
+    document.getElementById('startAutomationBtn').addEventListener('click', function() {
+        const button = this;
+        const statusDiv = document.getElementById('automationStatus');
+        const progressDiv = document.getElementById('progressSection');
+        const errorDiv = document.getElementById('errorDisplay');
+        
+        // Reset displays
+        statusDiv.classList.add('hidden');
+        progressDiv.classList.add('hidden');
+        errorDiv.classList.add('hidden');
+        
+        // Disable button and show loading
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Starting...';
+        
+        // Make AJAX call to start automation
+        fetch(window.location.href, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success status
+                statusDiv.classList.remove('hidden');
+                document.getElementById('taskId').textContent = data.results.task_id;
+                document.getElementById('statusMessage').textContent = data.message;
+                
+                // Show progress section
+                progressDiv.classList.remove('hidden');
+                
+                // Display progress steps
+                const stepsContainer = document.getElementById('progressSteps');
+                stepsContainer.innerHTML = '';
+                data.results.steps_completed.forEach((step, index) => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'flex items-center text-sm text-green-700';
+                    stepDiv.innerHTML = `
+                        <i class="fas fa-check-circle mr-2 text-green-500"></i>
+                        ${step}
+                    `;
+                    stepsContainer.appendChild(stepDiv);
+                });
+                
+                // Display console logs
+                const logsContainer = document.getElementById('consoleLogs');
+                logsContainer.innerHTML = '';
+                data.results.logs.forEach(log => {
+                    const logDiv = document.createElement('div');
+                    logDiv.className = 'mb-1';
+                    logDiv.textContent = log;
+                    logsContainer.appendChild(logDiv);
+                });
+                
+                // Auto-scroll to bottom of logs
+                logsContainer.scrollTop = logsContainer.scrollHeight;
+                
+                // Handle email notification status
+                if (data.email_sent) {
+                    // Add email success notification
+                    const emailDiv = document.createElement('div');
+                    emailDiv.className = 'mb-1 text-blue-400';
+                    emailDiv.innerHTML = `<i class="fas fa-envelope mr-2"></i>[EMAIL] Notification sent successfully to Gmail`;
+                    logsContainer.appendChild(emailDiv);
+                    
+                    // Show email success message
+                    const emailSuccessDiv = document.createElement('div');
+                    emailSuccessDiv.className = 'mt-4 p-4 bg-green-50 rounded-lg border border-green-200';
+                    emailSuccessDiv.innerHTML = `
+                        <div class="flex items-center text-green-800">
+                            <i class="fas fa-check-circle mr-2 text-green-500"></i>
+                            <span class="font-medium"> Task completed successfully, email sent!</span>
+                        </div>
+                        <div class="flex items-center text-green-700 mt-2 text-sm">
+                            <i class="fas fa-envelope mr-2"></i>
+                            <span> Gmail notification has been delivered successfully.</span>
+                        </div>
+                    `;
+                    progressDiv.appendChild(emailSuccessDiv);
+                } else if (data.email_error) {
+                    // Add email error to logs
+                    const emailDiv = document.createElement('div');
+                    emailDiv.className = 'mb-1 text-red-400';
+                    emailDiv.innerHTML = `<i class="fas fa-exclamation-triangle mr-2"></i>[EMAIL] Failed to send notification: ${data.email_error}`;
+                    logsContainer.appendChild(emailDiv);
+                    
+                    // Show email error message
+                    const emailErrorDiv = document.createElement('div');
+                    emailErrorDiv.className = 'mt-4 p-4 bg-red-50 rounded-lg border border-red-200';
+                    emailErrorDiv.innerHTML = `
+                        <div class="flex items-center text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-2 text-red-500"></i>
+                            <span class="font-medium">Task completed, but email notification failed</span>
+                        </div>
+                        <div class="text-red-700 mt-2 text-sm">
+                            <strong>Error:</strong> ${data.email_error}
+                        </div>
+                    `;
+                    progressDiv.appendChild(emailErrorDiv);
+                }
+                
+                // Update button
+                button.innerHTML = '<i class="fas fa-check mr-2"></i>Task Started Successfully';
+                button.className = 'px-6 py-3 bg-green-500 text-white font-medium rounded-lg cursor-default';
+                
+                // Show estimated completion time
+                const completionDiv = document.createElement('div');
+                completionDiv.className = 'mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200';
+                completionDiv.innerHTML = `
+                    <div class="flex items-center text-yellow-800">
+                        <i class="fas fa-clock mr-2"></i>
+                        <span class="font-medium">Estimated completion: ${data.results.estimated_completion}</span>
+                    </div>
+                `;
+                progressDiv.appendChild(completionDiv);
+                
+            } else {
+                // Show error
+                errorDiv.classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = data.error;
+                
+                // Reset button
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-rocket mr-2"></i>Start Automation';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            
+            // Show error
+            errorDiv.classList.remove('hidden');
+            document.getElementById('errorMessage').textContent = 'Network error: ' + error.message;
+            
+            // Reset button
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-rocket mr-2"></i>Start Automation';
+        });
+    });
+</script>
+{% endblock %}
